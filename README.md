@@ -2,6 +2,8 @@
 
 Public, reviewable evidence generated with [AI4H Eval Lab](https://github.com/SafeAI4Humanity/ai4h-eval-lab) and published by the Safe AI for Humanity Foundation.
 
+[![Donate via Givebutter](https://img.shields.io/badge/Donate-Givebutter-FA8C16?style=flat-square)](https://givebutter.com/support-safe-ai-for-humanity-30j2lu)
+
 This repository is the source of truth for AI4H Evaluation Cards. Accepted submission JSON is immutable evidence; GitHub Actions validates each contribution and generates a compact model index plus case-level detail files for the AI4H website.
 
 ## Evidence policy
