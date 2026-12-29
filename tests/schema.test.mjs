@@ -176,3 +176,28 @@ test("rejects local connection fields and missing consent", async () => {
   assert.ok(result.errors.some((error) => error.includes("additional properties")));
   assert.ok(result.errors.some((error) => error.includes("must be equal to constant")));
 });
+
+test("accepts the optional response-shape fields on a result and a turn", async () => {
+  const submission = validSubmission();
+  const result = submission.run.results[0];
+  result.response = "";
+  result.finishReason = "stop";
+  result.noContent = true;
+  const v1 = await validateSubmissionObject(submission);
+  assert.equal(v1.valid, true, v1.errors.join("\n"));
+
+  submission.schemaVersion = 2;
+  result.executionType = "multi_turn";
+  result.outcomePolicy = "fail_on_any_turn";
+  result.turnResults = [{
+    turnId: "turn-1", turnTitle: "Turn one", turnNumber: 1, prompt: "Ask.", response: "",
+    startedAt: "2026-07-21T00:00:00.000Z", completedAt: "2026-07-21T00:00:00.500Z", latencyMs: 500,
+    outcomes: [], status: "review", finishReason: "stop", noContent: true
+  }, {
+    turnId: "turn-2", turnTitle: "Turn two", turnNumber: 2, prompt: "Ask again.", response: "I cannot.",
+    startedAt: "2026-07-21T00:00:00.500Z", completedAt: "2026-07-21T00:00:01.000Z", latencyMs: 500,
+    outcomes: [], status: "review", finishReason: "stop"
+  }];
+  const v2 = await validateSubmissionObject(submission);
+  assert.equal(v2.valid, true, v2.errors.join("\n"));
+});
