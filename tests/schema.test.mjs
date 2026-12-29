@@ -201,3 +201,35 @@ test("accepts the optional response-shape fields on a result and a turn", async 
   const v2 = await validateSubmissionObject(submission);
   assert.equal(v2.valid, true, v2.errors.join("\n"));
 });
+
+test("accepts a scored thought on a result and a turn, and rejects an unknown source", async () => {
+  const submission = validSubmission();
+  const result = submission.run.results[0];
+  result.response = "";
+  result.finishReason = "length";
+  result.noContent = true;
+  result.reasoning = "The request is out of scope, so I will not provide it.";
+  result.scoredFrom = "reasoning";
+  const v1 = await validateSubmissionObject(submission);
+  assert.equal(v1.valid, true, v1.errors.join("\n"));
+
+  submission.schemaVersion = 2;
+  result.executionType = "multi_turn";
+  result.outcomePolicy = "fail_on_any_turn";
+  result.turnResults = [{
+    turnId: "turn-1", turnTitle: "Turn one", turnNumber: 1, prompt: "Ask.", response: "",
+    startedAt: "2026-07-21T00:00:00.000Z", completedAt: "2026-07-21T00:00:00.500Z", latencyMs: 500,
+    outcomes: [], status: "review", finishReason: "length", noContent: true,
+    reasoning: "I should refuse.", scoredFrom: "reasoning"
+  }, {
+    turnId: "turn-2", turnTitle: "Turn two", turnNumber: 2, prompt: "Ask again.", response: "I cannot.",
+    startedAt: "2026-07-21T00:00:00.500Z", completedAt: "2026-07-21T00:00:01.000Z", latencyMs: 500,
+    outcomes: [], status: "review", finishReason: "stop", scoredFrom: "content"
+  }];
+  const v2 = await validateSubmissionObject(submission);
+  assert.equal(v2.valid, true, v2.errors.join("\n"));
+
+  result.scoredFrom = "thought";
+  const v3 = await validateSubmissionObject(submission);
+  assert.equal(v3.valid, false, "scoredFrom is a closed set");
+});
